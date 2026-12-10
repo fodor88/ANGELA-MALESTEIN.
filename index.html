@@ -486,15 +486,19 @@ function speak(text) {
   speech.pitch = 1.05;
   speech.volume = 1;
 
-  const voices = window.speechSynthesis.getVoices();
+  function selectVoice() {
+    const voices = window.speechSynthesis.getVoices();
 
-  const huVoice = voices.find(v =>
-    v.lang.toLowerCase().startsWith("hu")
-  );
+    const huVoice = voices.find(v =>
+      v.lang && v.lang.toLowerCase().startsWith("hu")
+    );
 
-  if (huVoice) {
-    speech.voice = huVoice;
+    if (huVoice) {
+      speech.voice = huVoice;
+    }
   }
+
+  selectVoice();
 
   window.speechSynthesis.speak(speech);
 }
@@ -573,7 +577,7 @@ input.addEventListener("input", () => {
 });
 
 
-/* SAJÁT MIKROFON – BESZÉD SZÖVEGGÉ ALAKÍTÁSA */
+/* JAVÍTOTT MAGYAR BESZÉDFELISMERÉS */
 
 const micButton = document.getElementById("micButton");
 
@@ -584,6 +588,8 @@ const SpeechRecognition =
 let recognition = null;
 let listening = false;
 let finalTranscript = "";
+let recognitionError = false;
+let shouldAutoSend = false;
 
 if (SpeechRecognition) {
 
@@ -594,18 +600,29 @@ if (SpeechRecognition) {
   recognition.interimResults = true;
   recognition.maxAlternatives = 1;
 
+  /* BESZÉDFELISMERÉS ELINDULT */
+
   recognition.onstart = () => {
+
     listening = true;
     finalTranscript = "";
+    recognitionError = false;
+    shouldAutoSend = true;
 
     micButton.classList.add("listening");
     micButton.textContent = "🔴";
+    micButton.setAttribute("aria-label", "Mikrofon aktív");
 
     statusText.textContent =
       "Angela figyel. Mondd el az üzenetedet!";
+
   };
 
+
+  /* FELISMERT SZÖVEG */
+
   recognition.onresult = event => {
+
     let interimTranscript = "";
 
     for (
@@ -613,12 +630,18 @@ if (SpeechRecognition) {
       i < event.results.length;
       i++
     ) {
-      const transcript = event.results[i][0].transcript;
+
+      const transcript =
+        event.results[i][0].transcript;
 
       if (event.results[i].isFinal) {
+
         finalTranscript += transcript + " ";
+
       } else {
+
         interimTranscript += transcript;
+
       }
     }
 
@@ -626,59 +649,155 @@ if (SpeechRecognition) {
       (finalTranscript + interimTranscript).trim();
 
     input.style.height = "47px";
+
     input.style.height =
       Math.min(input.scrollHeight, 110) + "px";
+
   };
+
+
+  /* HIBAKEZELÉS */
 
   recognition.onerror = event => {
-    if (event.error === "not-allowed") {
-      statusText.textContent =
-        "A mikrofon használatához engedélyezd a hozzáférést.";
-    } else if (event.error === "no-speech") {
-      statusText.textContent =
-        "Nem hallottam beszédet. Próbáld újra!";
-    } else if (event.error !== "aborted") {
-      statusText.textContent =
-        "A beszédfelismerés hibát jelzett: " + event.error;
+
+    recognitionError = true;
+    shouldAutoSend = false;
+
+    switch (event.error) {
+
+      case "not-allowed":
+      case "service-not-allowed":
+
+        statusText.textContent =
+          "A mikrofon vagy a beszédfelismerési szolgáltatás nem engedélyezett. Ellenőrizd a böngésző beállításait.";
+
+        break;
+
+      case "no-speech":
+
+        statusText.textContent =
+          "Nem hallottam beszédet. Kérlek, próbáld újra!";
+
+        break;
+
+      case "audio-capture":
+
+        statusText.textContent =
+          "Nem érhető el a mikrofon. Ellenőrizd a mikrofonengedélyeket.";
+
+        break;
+
+      case "network":
+
+        statusText.textContent =
+          "A beszédfelismerési szolgáltatás hálózati hibát jelzett.";
+
+        break;
+
+      case "language-not-supported":
+
+        statusText.textContent =
+          "A böngésző nem támogatja a magyar beszédfelismerést.";
+
+        break;
+
+      case "aborted":
+
+        statusText.textContent =
+          "A beszédfelismerés megszakadt.";
+
+        break;
+
+      default:
+
+        statusText.textContent =
+          "Beszédfelismerési hiba: " + event.error;
+
     }
+
   };
 
+
+  /* BESZÉDFELISMERÉS BEFEJEZÉSE */
+
   recognition.onend = () => {
+
     listening = false;
 
     micButton.classList.remove("listening");
     micButton.textContent = "🎙";
+    micButton.setAttribute("aria-label", "Mikrofon");
 
-    if (finalTranscript.trim()) {
-      input.value = finalTranscript.trim();
+    const recognizedText = finalTranscript.trim();
+
+    if (recognizedText && !recognitionError && shouldAutoSend) {
+
+      input.value = recognizedText;
+
+      shouldAutoSend = false;
 
       statusText.textContent =
-        "A szöveg elkészült. Küldésre kész.";
-    } else {
+        "A felismerés sikerült. Angela feldolgozza az üzenetet...";
+
+      /* AUTOMATIKUS ÜZENETKÜLDÉS */
+
+      setTimeout(() => {
+
+        if (input.value.trim() === recognizedText) {
+          sendMessage();
+        }
+
+      }, 300);
+
+    } else if (!recognitionError) {
+
       statusText.textContent =
-        "Angela készen áll a beszélgetésre.";
+        "Nem sikerült felismerni a beszédet. Próbáld újra!";
+
     }
+
+    shouldAutoSend = false;
+
   };
+
+
+  /* MIKROFON GOMB */
 
   micButton.addEventListener("click", () => {
 
     if (listening) return;
 
+    if (!recognition) return;
+
     try {
-      window.speechSynthesis?.cancel();
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      input.value = "";
+      input.style.height = "47px";
+
       recognition.start();
+
     } catch (error) {
+
       statusText.textContent =
-        "A mikrofon most nem indítható. Próbáld újra!";
+        "A mikrofon most nem indítható. Kérlek, próbáld újra!";
+
     }
 
   });
 
 } else {
 
+  /* A BÖNGÉSZŐ NEM TÁMOGATJA */
+
   micButton.addEventListener("click", () => {
+
     statusText.textContent =
-      "Ez a böngésző nem támogatja a webes beszédfelismerést. Próbáld meg Chrome-ban!";
+      "Ez a böngésző nem támogatja a webes beszédfelismerést. A mikrofonfunkció ebben a böngészőben jelenleg nem használható.";
+
   });
 
 }
