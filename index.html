@@ -17,7 +17,6 @@
  --normal-accent:#00A99D;
  --normal-panel:rgba(40,38,34,.96);
 
- /* NORMÁL GÖMBSZÍNEK */
  --orb-one:#00A99D;
  --orb-two:#42E8D0;
  --orb-three:#315C78;
@@ -50,6 +49,7 @@ body{
 
 body.christmas{
  background:#102b20;
+
  --orb-one:#D6AD55;
  --orb-two:#F5DDA0;
  --orb-three:#168653;
@@ -202,7 +202,6 @@ body.christmas .header-text h1{color:#f5dfaa}
  radial-gradient(circle at 30% 23%,
  rgba(255,255,255,.95),transparent 13%),
 
- /* Finom pirosas ünnepi fény */
  radial-gradient(circle at 76% 34%,
  rgba(170,55,50,.22),transparent 28%),
 
@@ -222,10 +221,7 @@ body.christmas .header-text h1{color:#f5dfaa}
  inset 10px 10px 25px rgba(255,255,255,.22);
 
  animation:orbRest 5s ease-in-out infinite;
- transition:
- filter .4s,
- box-shadow .4s,
- background .5s;
+ transition:filter .4s,box-shadow .4s,background .5s;
 }
 
 .orb:before{
@@ -361,7 +357,7 @@ body.christmas .message.angela{
 
 body.christmas .status{color:#f0dcae}
 
-/* KÖZÖS ALSÓ KEZELŐSOR */
+/* ALSÓ KEZELŐSOR */
 
 .input-row{
  display:flex;
@@ -414,13 +410,14 @@ button{
 }
 
 button:disabled{
- opacity:.6;
- cursor:default;
+ opacity:.35;
+ cursor:not-allowed;
 }
 
 .send-button{
  min-width:76px;
  background:linear-gradient(135deg,#00A99D,#08746e);
+ transition:opacity .2s,filter .2s;
 }
 
 .mic-button{
@@ -439,7 +436,7 @@ button:disabled{
  animation:micPulse 1.2s ease-in-out infinite;
 }
 
-/* HANGHULLÁM A MIKROFON GOMBON */
+/* HANGHULLÁM */
 
 .mic-icon{display:inline-block}
 
@@ -641,7 +638,7 @@ body.christmas #snow{display:block}
  <section id="messages" aria-live="polite"></section>
 </section>
 
-<!-- KÖZÖS ALSÓ KEZELŐSOR -->
+<!-- ALSÓ KEZELŐSOR -->
 
 <div class="input-row">
 
@@ -667,7 +664,8 @@ body.christmas #snow{display:block}
   </span>
  </button>
 
- <button class="send-button" id="sendButton" type="button">
+ <button class="send-button" id="sendButton"
+  type="button" disabled>
   Küldés
  </button>
 
@@ -723,35 +721,19 @@ function showView(view){
  }
 }
 
-/* A JOBB OLDALI GOMB VEZÉRLI A GÖMBÖT IS */
+/* KÜLDÉS GOMB AKTIVÁLÁSA */
 
-function toggleView(){
- if(currentView==='chat'){
-  if(currentSession){
-   setStatus('Angela jelenleg hallgat. Először állítsd le a mikrofont.');
-   return;
-  }
-
-  showView('orb');
-  setOrbState(
-   'rest',
-   'ANGELA MALESTEIN',
-   'Készen állok a beszélgetésre.'
-  );
-
-  setStatus('Angela gömbös nézetben van.');
- }else{
-  showView('chat');
-
-  setOrbState(
-   'rest',
-   'ANGELA MALESTEIN',
-   'Készen állok a beszélgetésre.'
-  );
-
-  setStatus('Angela készen áll a beszélgetésre.');
- }
+function updateSendButton(){
+ sendButton.disabled=!messageInput.value.trim();
 }
+
+messageInput.addEventListener('input',()=>{
+ messageInput.style.height='48px';
+ messageInput.style.height=
+  Math.min(messageInput.scrollHeight,120)+'px';
+
+ updateSendButton();
+});
 
 /* ÜZENETEK */
 
@@ -769,8 +751,8 @@ function setMicButton(active){
  micButton.classList.toggle('listening',active);
 
  if(active){
-  micButton.title='Beszéd leállítása';
-  micButton.setAttribute('aria-label','Beszéd leállítása');
+  micButton.title='Stop – beszéd leállítása';
+  micButton.setAttribute('aria-label','Stop – beszéd leállítása');
  }else{
   micButton.title='Beszédfelismerés indítása';
   micButton.setAttribute('aria-label','Beszédfelismerés indítása');
@@ -901,29 +883,26 @@ function processMessage(text){
  speak(answer);
 }
 
-/* KÜLDÉS ÉS GÖMBVEZÉRLÉS */
+/* KÜLDÉS GOMB
+   A KÜLDÉS GOMB NEM NYITJA MEG A GÖMBÖT. */
 
 function sendMessage(){
  const text=messageInput.value.trim();
 
- if(text){
-  if(currentSession){
-   setStatus('Először állítsd le a mikrofont.');
-   return;
-  }
+ if(!text)return;
 
-  messageInput.value='';
-  messageInput.style.height='48px';
-
-  if(currentView==='orb'){
-   showView('chat');
-  }
-
-  processMessage(text);
+ if(currentSession){
+  setStatus('Először állítsd le a mikrofont.');
   return;
  }
 
- toggleView();
+ messageInput.value='';
+ messageInput.style.height='48px';
+ updateSendButton();
+
+ showView('chat');
+
+ processMessage(text);
 }
 
 sendButton.addEventListener('click',sendMessage);
@@ -935,14 +914,6 @@ messageInput.addEventListener('keydown',e=>{
   e.preventDefault();
   sendMessage();
  }
-});
-
-/* AUTOMATIKUS SZÖVEGMEZŐ-MÉRETEZÉS */
-
-messageInput.addEventListener('input',()=>{
- messageInput.style.height='48px';
- messageInput.style.height=
-  Math.min(messageInput.scrollHeight,120)+'px';
 });
 
 /* BESZÉDFELISMERÉS */
@@ -1034,13 +1005,16 @@ function finishListening(s){
 
  if(finalText){
   messageInput.value=finalText;
+
   messageInput.style.height='48px';
   messageInput.style.height=
    Math.min(messageInput.scrollHeight,120)+'px';
 
+  updateSendButton();
+
   showView('chat');
 
-  setStatus('A szöveg elkészült. Ellenőrizd, majd küldd el!');
+  setStatus('A szöveg elkészült. Ellenőrizd, majd nyomd meg a Küldés gombot!');
 
   setOrbState(
    'rest',
@@ -1050,6 +1024,8 @@ function finishListening(s){
 
  }else{
   showView('chat');
+
+  updateSendButton();
 
   setStatus('Nem sikerült felismerni a beszédet. Kérlek, próbáld újra!');
 
@@ -1187,6 +1163,7 @@ function startListening(){
 
   if(preview){
    messageInput.value=preview;
+   updateSendButton();
 
    setStatus('Felismerés: '+preview);
 
@@ -1369,6 +1346,7 @@ if('speechSynthesis'in window){
 /* INDULÁSI ÁLLAPOT */
 
 setMicButton(false);
+updateSendButton();
 
 setStatus('Angela készen áll a beszélgetésre.');
 
