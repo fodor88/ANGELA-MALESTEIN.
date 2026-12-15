@@ -187,20 +187,6 @@ body.christmas .orb-caption{color:#f5dfaa}
  justify-content:center;align-items:center;
  gap:14px;margin-top:25px;flex-shrink:0
 }
-.orb-mic{
- width:58px;height:58px;
- border-radius:50%;font-size:25px;
- background:linear-gradient(135deg,#00A99D,#08746e);
- box-shadow:0 0 22px rgba(0,169,157,.3);
- padding:0
-}
-body.christmas .orb-mic{
- background:linear-gradient(135deg,#b28a37,#806023)
-}
-.orb-mic.listening{
- background:#a33e3e;
- animation:micPulse 1s infinite
-}
 /* GÖMB VISSZAVÁLTÓ GOMB */
 .view-toggle-button{
  width:58px;height:58px;
@@ -375,7 +361,7 @@ body.christmas #snow{display:block}
  }
  .orb-caption{margin-top:5px}
  .orb-controls{margin-top:8px}
- .orb-mic,.view-toggle-button{
+ .view-toggle-button{
   width:48px;height:48px
  }
 }
@@ -409,9 +395,7 @@ body.christmas #snow{display:block}
   Készen állok a beszélgetésre.
  </div>
  <div class="orb-controls">
-  <button class="orb-mic" id="orbMicButton"
-   type="button" aria-label="Beszédfelismerés indítása"
-   title="Beszédfelismerés indítása">🎙</button>
+  <!-- A gömbös oldalon nincs mikrofon gomb -->
   <button class="view-toggle-button" id="orbToggleButton"
    type="button" aria-label="Vissza a szöveges chathez"
    title="Vissza a szöveges chathez">☰</button>
@@ -447,7 +431,6 @@ const messages=document.getElementById('messages');
 const messageInput=document.getElementById('messageInput');
 const sendButton=document.getElementById('sendButton');
 const micButton=document.getElementById('micButton');
-const orbMicButton=document.getElementById('orbMicButton');
 const statusElement=document.getElementById('status');
 const snowElement=document.getElementById('snow');
 const themeColor=document.getElementById('themeColor');
@@ -458,6 +441,7 @@ const orbSubtitle=document.getElementById('orbSubtitle');
 const chatToggleButton=document.getElementById('chatToggleButton');
 const orbToggleButton=document.getElementById('orbToggleButton');
 let currentView='chat';
+let currentSession=null;
 function setStatus(text){
  statusElement.textContent=text;
 }
@@ -466,24 +450,15 @@ function setOrbState(state,caption,subtitle){
  if(caption)orbCaption.textContent=caption;
  if(subtitle)orbSubtitle.textContent=subtitle;
 }
-/* NÉZETVÁLTÁS - UGYANAZ A FUNKCIÓ MINDKÉT GOMBHOZ */
+/* NÉZETVÁLTÁS */
 function showView(view){
  currentView=view;
  if(view==='orb'){
   chatView.style.display='none';
   orbView.style.display='flex';
-  chatToggleButton.setAttribute(
-   'aria-label','Angela gömbjének megnyitása'
-  );
-  orbToggleButton.setAttribute(
-   'aria-label','Vissza a szöveges chathez'
-  );
  }else{
   orbView.style.display='none';
   chatView.style.display='flex';
-  chatToggleButton.setAttribute(
-   'aria-label','Angela gömbjének megnyitása'
-  );
  }
 }
 function toggleView(){
@@ -503,16 +478,14 @@ function addMessage(text,type){
  messages.appendChild(m);
  messages.scrollTop=messages.scrollHeight;
 }
-/* MIKROFONGOMBOK */
+/* MIKROFONGOMB */
 function setMicButton(active){
- [micButton,orbMicButton].forEach(button=>{
-  button.classList.toggle('listening',active);
-  button.textContent='🎙';
-  button.title=active?
-   'Angela éppen hallgat':'Beszédfelismerés indítása';
-  button.setAttribute('aria-label',active?
-   'Angela éppen hallgat':'Beszédfelismerés indítása');
- });
+ micButton.classList.toggle('listening',active);
+ micButton.textContent='🎙';
+ micButton.title=active?
+  'Angela éppen hallgat':'Beszédfelismerés indítása';
+ micButton.setAttribute('aria-label',active?
+  'Angela éppen hallgat':'Beszédfelismerés indítása');
 }
 /* MAGYAR HANGOS VÁLASZ */
 let speechGeneration=0;
@@ -538,23 +511,39 @@ function speak(text){
   );
   if(hungarian)utterance.voice=hungarian;
   setStatus('Angela éppen beszél...');
-  setOrbState('speaking','ANGELA BESZÉL','Kérlek, figyelj a válaszomra.');
+  setOrbState(
+   'speaking',
+   'ANGELA BESZÉL',
+   text
+  );
   utterance.onend=()=>{
    if(generation===speechGeneration&&!currentSession){
     setStatus('Angela készen áll a beszélgetésre.');
-    setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
+    setOrbState(
+     'rest',
+     'ANGELA MALESTEIN',
+     'Készen állok a beszélgetésre.'
+    );
    }
   };
   utterance.onerror=()=>{
    if(generation===speechGeneration&&!currentSession){
     setStatus('Angela készen áll a beszélgetésre.');
-    setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
+    setOrbState(
+     'rest',
+     'ANGELA MALESTEIN',
+     'Készen állok a beszélgetésre.'
+    );
    }
   };
   speechSynthesis.speak(utterance);
  }catch(e){
   setStatus('Angela készen áll a beszélgetésre.');
-  setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
+  setOrbState(
+   'rest',
+   'ANGELA MALESTEIN',
+   'Készen állok a beszélgetésre.'
+  );
  }
 }
 /* HELYI VÁLASZOK - A KORÁBBI RENDSZER MEGMARADT */
@@ -581,7 +570,11 @@ function processMessage(text){
  if(!clean)return;
  addMessage(clean,'user');
  setStatus('A kérdés feldolgozása...');
- setOrbState('thinking','ANGELA GONDOLKODIK','Feldolgozom a kérésedet...');
+ setOrbState(
+  'thinking',
+  'ANGELA GONDOLKODIK',
+  'Feldolgozom a kérésedet...'
+ );
  const answer=localReply(clean);
  addMessage(answer,'angela');
  speak(answer);
@@ -609,7 +602,6 @@ messageInput.addEventListener('keydown',e=>{
 /* BESZÉDFELISMERÉS */
 const SpeechRecognition=
  window.SpeechRecognition||window.webkitSpeechRecognition;
-let currentSession=null;
 const SILENCE_DELAY=1600;
 const START_WAIT_LIMIT=10000;
 const MAX_LISTENING_TIME=60000;
@@ -642,7 +634,11 @@ function stopListening(s){
  clearSessionTimer(s,'maxTimer');
  setMicButton(false);
  setStatus('Angela befejezi a hallgatást...');
- setOrbState('thinking','ANGELA GONDOLKODIK','Feldolgozom a hallottakat...');
+ setOrbState(
+  'thinking',
+  'ANGELA GONDOLKODIK',
+  'Feldolgozom a hallottakat...'
+ );
  try{
   s.recognition.stop();
  }catch(e){
@@ -665,12 +661,20 @@ function finishListening(s){
  ).trim();
  if(s.cancelled){
   setStatus('Angela készen áll a beszélgetésre.');
-  setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
+  setOrbState(
+   'rest',
+   'ANGELA MALESTEIN',
+   'Készen állok a beszélgetésre.'
+  );
   return;
  }
  if(s.errorText){
   setStatus(s.errorText);
-  setOrbState('rest','ANGELA MALESTEIN',s.errorText);
+  setOrbState(
+   'rest',
+   'ANGELA MALESTEIN',
+   s.errorText
+  );
   return;
  }
  if(s.sendRequested&&finalText){
@@ -681,10 +685,20 @@ function finishListening(s){
  if(finalText){
   messageInput.value=finalText;
   setStatus('A szöveg elkészült.');
-  setOrbState('rest','ANGELA MALESTEIN','A felismert szöveg elkészült.');
+  setOrbState(
+   'rest',
+   'ANGELA MALESTEIN',
+   'A felismert szöveg elkészült.'
+  );
+  showView('chat');
  }else{
   setStatus('Nem sikerült felismerni a beszédet. Kérlek, próbáld újra!');
-  setOrbState('rest','ANGELA MALESTEIN','Nem sikerült felismerni a beszédet.');
+  setOrbState(
+   'rest',
+   'ANGELA MALESTEIN',
+   'Nem sikerült felismerni a beszédet.'
+  );
+  showView('chat');
  }
 }
 /* MIKROFON INDÍTÁSA */
@@ -696,7 +710,11 @@ function startListening(){
  if(!SpeechRecognition){
   const warning='Ez a böngésző nem támogatja a webes beszédfelismerést. Használd a szöveges bevitelt.';
   setStatus(warning);
-  setOrbState('rest','ANGELA MALESTEIN',warning);
+  setOrbState(
+   'rest',
+   'ANGELA MALESTEIN',
+   warning
+  );
   return;
  }
  stopSpeaking();
@@ -735,8 +753,14 @@ function startListening(){
   s.started=true;
   clearSessionTimer(s,'startTimer');
   setMicButton(true);
+  /* AUTOMATIKUS ÁTVÁLTÁS A GÖMBRE */
+  showView('orb');
   setStatus('Angela figyel. Mondd el a kérésed...');
-  setOrbState('listening','ANGELA FIGYEL','Hallgatlak...');
+  setOrbState(
+   'listening',
+   'ANGELA FIGYEL',
+   'Hallgatlak...'
+  );
   resetSilence(s,START_WAIT_LIMIT);
   s.maxTimer=setTimeout(()=>{
    if(!s.finished&&!s.stopRequested){
@@ -748,7 +772,11 @@ function startListening(){
  recognition.onspeechstart=()=>{
   if(s.finished||s.stopRequested)return;
   setStatus('Angela figyel. Hallgatlak...');
-  setOrbState('listening','ANGELA FIGYEL','Hallgatlak...');
+  setOrbState(
+   'listening',
+   'ANGELA FIGYEL',
+   'Hallgatlak...'
+  );
   resetSilence(s);
  };
  recognition.onspeechend=()=>{
@@ -775,7 +803,11 @@ function startListening(){
   if(preview){
    messageInput.value=preview;
    setStatus('Felismerés: '+preview);
-   setOrbState('listening','ANGELA FIGYEL',preview);
+   setOrbState(
+    'listening',
+    'ANGELA FIGYEL',
+    preview
+   );
   }
   if(!s.stopRequested){
    resetSilence(s,SILENCE_DELAY);
@@ -813,7 +845,11 @@ function startListening(){
  try{
   setMicButton(true);
   setStatus('Angela elindítja a mikrofont...');
-  setOrbState('listening','ANGELA FIGYEL','Elindítom a mikrofont...');
+  setOrbState(
+   'listening',
+   'ANGELA FIGYEL',
+   'Elindítom a mikrofont...'
+  );
   s.startTimer=setTimeout(()=>{
    if(!s.started&&!s.finished&&currentSession===s){
     s.errorText='A beszédfelismerés nem indult el időben.';
@@ -827,7 +863,7 @@ function startListening(){
   finishListening(s);
  }
 }
-/* MIKROFON GOMBOK */
+/* MIKROFON GOMB */
 function microphoneAction(){
  if(currentSession){
   stopListening(currentSession);
@@ -836,7 +872,6 @@ function microphoneAction(){
  }
 }
 micButton.addEventListener('click',microphoneAction);
-orbMicButton.addEventListener('click',microphoneAction);
 /* OLDAL ELHAGYÁSAKOR MIKROFON LEZÁRÁSA */
 function releaseMicrophone(){
  const s=currentSession;
@@ -898,7 +933,11 @@ if('speechSynthesis'in window){
 /* INDULÁSI ÁLLAPOT */
 setMicButton(false);
 setStatus('Angela készen áll a beszélgetésre.');
-setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
+setOrbState(
+ 'rest',
+ 'ANGELA MALESTEIN',
+ 'Készen állok a beszélgetésre.'
+);
 showView('chat');
 </script>
 </body>
