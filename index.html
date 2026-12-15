@@ -9,164 +9,458 @@
 
 <style>
 *{box-sizing:border-box}
+
 :root{
---normal-bg:#282622;
---normal-accent:#00A99D;
---normal-panel:rgba(40,38,34,.96)
+ --normal-bg:#282622;
+ --normal-accent:#00A99D;
+ --normal-panel:rgba(40,38,34,.96);
+ --orb-one:#00A99D;
+ --orb-two:#42E8D0;
+ --orb-three:#315C78;
+ --text:#f2f5f4;
 }
+
 html,body{
-margin:0;width:100%;min-height:100%;
-font-family:Arial,sans-serif
+ margin:0;width:100%;min-height:100%;
+ font-family:Arial,sans-serif
 }
+
 body{
-min-height:100vh;min-height:100dvh;
-overflow:hidden;color:#f2f5f4;
-background:var(--normal-bg);position:relative
+ min-height:100vh;min-height:100dvh;
+ overflow:hidden;color:var(--text);
+ background:var(--normal-bg);
+ position:relative
 }
-body.christmas{background:#102b20}
+
+body.christmas{
+ background:#102b20;
+ --orb-one:#D6AD55;
+ --orb-two:#F5DDA0;
+ --orb-three:#168653;
+ --normal-accent:#b28a37;
+}
+
 body.christmas:before{
-content:"";position:fixed;inset:0;z-index:0;
-background-image:url("https://sersimo.hu/wp-content/uploads/2022/10/CL-1003.png");
-background-size:cover;background-position:center;
-background-repeat:no-repeat;pointer-events:none
+ content:"";position:fixed;inset:0;z-index:0;
+ background-image:url("https://sersimo.hu/wp-content/uploads/2022/10/CL-1003.png");
+ background-size:cover;background-position:center;
+ background-repeat:no-repeat;pointer-events:none
 }
+
 .app{
-position:relative;z-index:1;width:100%;max-width:650px;
-height:100vh;height:100dvh;min-height:0;margin:0 auto;
-padding:16px;
-padding-top:max(16px,env(safe-area-inset-top));
-padding-bottom:max(16px,env(safe-area-inset-bottom));
-display:flex;flex-direction:column;
-background:var(--normal-panel);
-border:1px solid rgba(255,255,255,.08);
-box-shadow:0 0 35px rgba(0,0,0,.2)
+ position:relative;z-index:1;
+ width:100%;max-width:650px;
+ height:100vh;height:100dvh;
+ min-height:0;margin:0 auto;
+ padding:16px;
+ padding-top:max(16px,env(safe-area-inset-top));
+ padding-bottom:max(16px,env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;
+ background:var(--normal-panel);
+ border:1px solid rgba(255,255,255,.08);
+ box-shadow:0 0 35px rgba(0,0,0,.2)
 }
+
 body.christmas .app{
-background:rgba(8,34,23,.38);
-border-color:rgba(226,190,104,.35)
+ background:rgba(8,34,23,.55);
+ border-color:rgba(226,190,104,.35)
 }
+
 header{
-display:flex;align-items:center;gap:13px;
-padding:8px 4px 16px;
-border-bottom:1px solid rgba(255,255,255,.13);
-flex-shrink:0
+ display:flex;align-items:center;gap:13px;
+ padding:8px 4px 14px;
+ border-bottom:1px solid rgba(255,255,255,.13);
+ flex-shrink:0
 }
+
 .avatar{
-width:55px;height:55px;border-radius:50%;
-display:flex;align-items:center;justify-content:center;
-font-size:30px;font-weight:bold;color:white;
-background:linear-gradient(135deg,#00A99D,#315c78);
-border:2px solid rgba(255,255,255,.5);
-box-shadow:0 0 14px rgba(0,190,170,.25);
-flex-shrink:0
+ width:48px;height:48px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ font-size:27px;font-weight:bold;color:white;
+ background:linear-gradient(135deg,#00A99D,#315c78);
+ border:2px solid rgba(255,255,255,.5);
+ box-shadow:0 0 14px rgba(0,190,170,.25);
+ flex-shrink:0
 }
+
 body.christmas .avatar{
-background:linear-gradient(135deg,#b38a36,#285a3b);
-border-color:#e8cf8c
+ background:linear-gradient(135deg,#b38a36,#285a3b);
+ border-color:#e8cf8c
 }
+
 .header-text h1{
-margin:0;font-size:20px;letter-spacing:1.5px;color:#e5f5f2
+ margin:0;font-size:19px;
+ letter-spacing:1.3px;color:#e5f5f2
 }
+
 body.christmas .header-text h1{color:#f5dfaa}
-.header-text p{margin:5px 0 0;font-size:12px;color:#b7c8c7}
-.online{margin-left:auto;font-size:11px;color:#80dfb5;white-space:nowrap}
+
+.header-text p{
+ margin:5px 0 0;font-size:12px;color:#b7c8c7
+}
+
+.online{
+ margin-left:auto;font-size:11px;
+ color:#80dfb5;white-space:nowrap
+}
+
+/* NÉZETVÁLTÓ */
+
+.view-switch{
+ display:flex;gap:8px;
+ padding:12px 0;
+ flex-shrink:0
+}
+
+.view-button{
+ flex:1;min-height:42px;
+ border:1px solid rgba(255,255,255,.16);
+ background:rgba(255,255,255,.07);
+ color:#dce9e7;border-radius:12px;
+ font-size:13px
+}
+
+.view-button.active{
+ background:linear-gradient(135deg,#00A99D,#08746e);
+ border-color:transparent;color:white
+}
+
+body.christmas .view-button.active{
+ background:linear-gradient(135deg,#b28a37,#806023)
+}
+
+/* GÖMBÖS FŐNÉZET */
+
+#orbView{
+ flex:1;min-height:0;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ position:relative;overflow:hidden;
+ padding:12px 0
+}
+
+.orb-area{
+ width:min(72vw,330px);
+ height:min(72vw,330px);
+ max-width:330px;max-height:330px;
+ min-width:190px;min-height:190px;
+ display:flex;align-items:center;
+ justify-content:center;
+ position:relative;
+ flex-shrink:0
+}
+
+.orb-glow{
+ position:absolute;inset:5%;
+ border-radius:50%;
+ background:radial-gradient(circle,
+ rgba(0,169,157,.22),
+ rgba(49,92,120,.08) 55%,
+ transparent 72%);
+ filter:blur(15px);
+ animation:glowPulse 5s ease-in-out infinite
+}
+
+.orb{
+ width:76%;height:76%;
+ position:relative;border-radius:50%;
+ background:
+ radial-gradient(circle at 30% 23%,
+ rgba(255,255,255,.95),transparent 13%),
+ radial-gradient(circle at 36% 30%,
+ var(--orb-two),transparent 38%),
+ radial-gradient(circle at 65% 70%,
+ var(--orb-three),transparent 60%),
+ radial-gradient(circle at 48% 48%,
+ var(--orb-one),#123d4c 95%);
+ box-shadow:
+ 0 0 25px rgba(0,169,157,.35),
+ 0 0 65px rgba(0,169,157,.24),
+ inset -15px -18px 35px rgba(0,0,0,.4),
+ inset 10px 10px 25px rgba(255,255,255,.22);
+ animation:orbRest 5s ease-in-out infinite;
+ transition:filter .4s,box-shadow .4s
+}
+
+body.christmas .orb{
+ box-shadow:
+ 0 0 28px rgba(214,173,85,.35),
+ 0 0 70px rgba(22,134,83,.3),
+ inset -15px -18px 35px rgba(0,0,0,.4),
+ inset 10px 10px 25px rgba(255,255,255,.25)
+}
+
+.orb:before{
+ content:"";position:absolute;
+ inset:8%;border-radius:50%;
+ background:linear-gradient(135deg,
+ rgba(255,255,255,.25),transparent 45%);
+ filter:blur(4px)
+}
+
+.orb:after{
+ content:"";position:absolute;
+ width:35%;height:35%;
+ top:13%;left:17%;
+ border-radius:50%;
+ background:rgba(255,255,255,.15);
+ filter:blur(13px)
+}
+
+#orbView[data-state="listening"] .orb{
+ animation:orbListening 1.15s ease-in-out infinite;
+ filter:brightness(1.2);
+ box-shadow:0 0 45px var(--orb-two),0 0 100px var(--orb-one)
+}
+
+#orbView[data-state="thinking"] .orb{
+ animation:orbThinking 2s linear infinite;
+ filter:brightness(1.15);
+ box-shadow:0 0 40px var(--orb-two),0 0 90px var(--orb-three)
+}
+
+#orbView[data-state="speaking"] .orb{
+ animation:orbSpeaking .65s ease-in-out infinite alternate;
+ filter:brightness(1.25);
+ box-shadow:0 0 50px var(--orb-two),0 0 110px var(--orb-one)
+}
+
+.orb-caption{
+ margin-top:30px;text-align:center;
+ font-size:17px;letter-spacing:1px;
+ color:#e4f4f1
+}
+
+body.christmas .orb-caption{color:#f5dfaa}
+
+.orb-subtitle{
+ margin-top:9px;text-align:center;
+ font-size:12px;color:#b7c8c7;
+ line-height:1.5
+}
+
+.orb-controls{
+ width:100%;display:flex;
+ justify-content:center;gap:14px;
+ margin-top:25px;flex-shrink:0
+}
+
+.orb-mic{
+ width:68px;height:68px;
+ border-radius:50%;font-size:27px;
+ background:linear-gradient(135deg,#00A99D,#08746e);
+ box-shadow:0 0 22px rgba(0,169,157,.3);
+ padding:0
+}
+
+body.christmas .orb-mic{
+ background:linear-gradient(135deg,#b28a37,#806023)
+}
+
+.orb-mic.listening{
+ background:#a33e3e;
+ animation:micPulse 1s infinite
+}
+
+.orb-text-button{
+ min-height:48px;padding:0 20px;
+ border-radius:14px;
+ background:rgba(255,255,255,.1);
+ border:1px solid rgba(255,255,255,.18);
+ color:white
+}
+
+/* CHAT NÉZET */
+
+#chatView{
+ flex:1;min-height:0;
+ display:none;flex-direction:column
+}
 
 #messages{
-flex:1;min-height:0;overflow-y:auto;
--webkit-overflow-scrolling:touch;
-padding:18px 4px;display:flex;
-flex-direction:column;gap:12px;scroll-behavior:smooth
+ flex:1;min-height:0;overflow-y:auto;
+ -webkit-overflow-scrolling:touch;
+ padding:18px 4px;
+ display:flex;flex-direction:column;
+ gap:12px;scroll-behavior:smooth
 }
+
 .message{
-max-width:85%;padding:12px 15px;border-radius:16px;
-line-height:1.45;font-size:15px;
-overflow-wrap:anywhere;white-space:pre-wrap
+ max-width:85%;padding:12px 15px;
+ border-radius:16px;line-height:1.45;
+ font-size:15px;overflow-wrap:anywhere;
+ white-space:pre-wrap
 }
+
 .message.user{
-align-self:flex-end;background:var(--normal-accent);
-color:white;border-bottom-right-radius:4px
+ align-self:flex-end;
+ background:var(--normal-accent);
+ color:white;border-bottom-right-radius:4px
 }
+
 .message.angela{
-align-self:flex-start;background:rgba(91,111,117,.9);
-color:#fff;border-bottom-left-radius:4px
+ align-self:flex-start;
+ background:rgba(91,111,117,.9);
+ color:#fff;border-bottom-left-radius:4px
 }
+
 body.christmas .message.user{background:#8b6a2b}
+
 body.christmas .message.angela{
-background:rgba(32,75,49,.94);
-border:1px solid rgba(226,190,104,.2)
+ background:rgba(32,75,49,.94);
+ border:1px solid rgba(226,190,104,.2)
 }
+
 .status{
-min-height:24px;padding:5px 4px 10px;
-color:#a9c5c1;font-size:12px;text-align:center;flex-shrink:0
+ min-height:24px;padding:5px 4px 10px;
+ color:#a9c5c1;font-size:12px;
+ text-align:center;flex-shrink:0
 }
+
 body.christmas .status{color:#f0dcae}
+
 .input-row{
-display:flex;align-items:stretch;gap:8px;
-padding-top:10px;border-top:1px solid rgba(255,255,255,.12);
-flex-shrink:0
+ display:flex;align-items:stretch;
+ gap:8px;padding-top:10px;
+ border-top:1px solid rgba(255,255,255,.12);
+ flex-shrink:0
 }
+
 .input-wrap{
-flex:1;min-width:0;position:relative;
-display:flex;align-items:center
+ flex:1;min-width:0;
+ position:relative;display:flex;
+ align-items:center
 }
+
 textarea{
-width:100%;min-width:0;min-height:48px;max-height:120px;
-resize:none;border:1px solid rgba(255,255,255,.18);
-border-radius:13px;padding:13px;outline:none;
-background:rgba(255,255,255,.09);
-color:white;font-size:15px;font-family:inherit
+ width:100%;min-width:0;
+ min-height:48px;max-height:120px;
+ resize:none;border:1px solid rgba(255,255,255,.18);
+ border-radius:13px;padding:13px;
+ outline:none;background:rgba(255,255,255,.09);
+ color:white;font-size:15px;font-family:inherit
 }
+
 textarea::placeholder{color:#bdc9c8}
 textarea:focus{border-color:var(--normal-accent)}
+
 button{
-border:none;border-radius:13px;min-height:48px;
-padding:0 15px;color:white;font-size:14px;
-font-weight:bold;cursor:pointer;flex-shrink:0;
--webkit-tap-highlight-color:transparent
+ border:none;border-radius:13px;
+ min-height:48px;padding:0 15px;
+ color:white;font-size:14px;font-weight:bold;
+ cursor:pointer;flex-shrink:0;
+ -webkit-tap-highlight-color:transparent
 }
+
 button:disabled{opacity:.6;cursor:default}
-.send-button{background:linear-gradient(135deg,#00A99D,#08746e)}
+
+.send-button{
+ background:linear-gradient(135deg,#00A99D,#08746e)
+}
+
 .mic-button{
-width:50px;padding:0;font-size:22px;
-background:linear-gradient(135deg,#00A99D,#08746e)
+ width:50px;padding:0;font-size:22px;
+ background:linear-gradient(135deg,#00A99D,#08746e)
 }
+
 .mic-button.listening{
-background:#a33e3e;
-box-shadow:0 0 12px rgba(255,70,70,.45)
+ background:#a33e3e;
+ box-shadow:0 0 12px rgba(255,70,70,.45)
 }
+
 body.christmas .send-button{
-background:linear-gradient(135deg,#b28a37,#806023)
+ background:linear-gradient(135deg,#b28a37,#806023)
 }
+
 body.christmas .mic-button{
-background:linear-gradient(135deg,#285d3b,#17452b)
+ background:linear-gradient(135deg,#285d3b,#17452b)
 }
+
 body.christmas .mic-button.listening{background:#a33e3e}
 
+/* ANIMÁCIÓK */
+
+@keyframes orbRest{
+ 0%,100%{transform:scale(1)}
+ 50%{transform:scale(1.045)}
+}
+
+@keyframes orbListening{
+ 0%,100%{transform:scale(.97)}
+ 50%{transform:scale(1.1)}
+}
+
+@keyframes orbThinking{
+ 0%{transform:scale(1) rotate(0)}
+ 50%{transform:scale(1.06) rotate(5deg)}
+ 100%{transform:scale(1) rotate(0)}
+}
+
+@keyframes orbSpeaking{
+ from{transform:scale(1)}
+ to{transform:scale(1.12)}
+}
+
+@keyframes glowPulse{
+ 0%,100%{opacity:.55;transform:scale(.95)}
+ 50%{opacity:1;transform:scale(1.08)}
+}
+
+@keyframes micPulse{
+ 0%,100%{box-shadow:0 0 10px rgba(255,70,70,.3)}
+ 50%{box-shadow:0 0 28px rgba(255,70,70,.8)}
+}
+
+/* HÓESÉS */
+
 #snow{
-position:fixed;inset:0;z-index:5;
-overflow:hidden;pointer-events:none;display:none
+ position:fixed;inset:0;z-index:5;
+ overflow:hidden;pointer-events:none;display:none
 }
+
 body.christmas #snow{display:block}
+
 .snowflake{
-position:absolute;top:-25px;color:white;opacity:.85;
-font-size:12px;text-shadow:0 0 5px rgba(255,255,255,.8);
-animation:snowfall linear infinite;user-select:none
+ position:absolute;top:-25px;color:white;
+ opacity:.85;font-size:12px;
+ text-shadow:0 0 5px rgba(255,255,255,.8);
+ animation:snowfall linear infinite;
+ user-select:none
 }
+
 @keyframes snowfall{
-0%{transform:translate3d(0,-20px,0) rotate(0)}
-100%{transform:translate3d(35px,110vh,0) rotate(360deg)}
+ 0%{transform:translate3d(0,-20px,0) rotate(0)}
+ 100%{transform:translate3d(35px,110vh,0) rotate(360deg)}
 }
+
+/* KISEBB KÉPERNYŐK */
+
 @media(min-width:700px){
-.app{height:94vh;height:94dvh;margin:3vh auto;border-radius:22px}
+ .app{
+  height:94vh;height:94dvh;
+  margin:3vh auto;border-radius:22px
+ }
 }
+
 @media(max-width:380px){
-.app{padding-left:10px;padding-right:10px}
-.header-text h1{font-size:17px}
-button{padding:0 10px}
-.mic-button{width:46px}
+ .app{padding-left:10px;padding-right:10px}
+ .header-text h1{font-size:16px}
+ button{padding:0 10px}
+ .mic-button{width:46px}
+ .orb-area{width:75vw;height:75vw}
+ .orb-caption{font-size:15px}
 }
+
+@media(orientation:landscape) and (max-height:500px){
+ .orb-area{width:180px;height:180px;min-width:180px;min-height:180px}
+ .orb-caption{margin-top:5px}
+ .orb-controls{margin-top:8px}
+ .orb-mic{width:48px;height:48px}
+}
+
 @media(prefers-reduced-motion:reduce){
-.snowflake{animation-duration:3s}
+ .snowflake{animation-duration:3s}
+ .orb,.orb-glow{animation-duration:8s!important}
 }
 </style>
 </head>
@@ -175,50 +469,135 @@ button{padding:0 10px}
 <div id="snow"></div>
 
 <main class="app">
+
 <header>
-<div class="avatar">A</div>
-<div class="header-text">
-<h1>ANGELA MALESTEIN</h1>
-<p>Magyar nyelvű személyi asszisztens</p>
-</div>
-<div class="online">● Elérhető</div>
+ <div class="avatar">A</div>
+ <div class="header-text">
+  <h1>ANGELA MALESTEIN</h1>
+  <p>Magyar nyelvű személyi asszisztens</p>
+ </div>
+ <div class="online">● Elérhető</div>
 </header>
 
-<section id="messages" aria-live="polite"></section>
+<nav class="view-switch">
+ <button class="view-button active" id="orbModeButton" type="button">
+  ✦ Angela gömbje
+ </button>
+ <button class="view-button" id="chatModeButton" type="button">
+  ☰ Szöveges chat
+ </button>
+</nav>
+
+<!-- GÖMBÖS FŐNÉZET -->
+
+<section id="orbView" data-state="rest">
+
+ <div class="orb-area">
+  <div class="orb-glow"></div>
+  <div class="orb"></div>
+ </div>
+
+ <div class="orb-caption" id="orbCaption">
+  ANGELA MALESTEIN
+ </div>
+
+ <div class="orb-subtitle" id="orbSubtitle">
+  Készen állok a beszélgetésre.
+ </div>
+
+ <div class="orb-controls">
+  <button class="orb-mic" id="orbMicButton"
+   type="button" aria-label="Beszédfelismerés indítása"
+   title="Beszédfelismerés indítása">🎙</button>
+ </div>
+
+</section>
+
+<!-- SZÖVEGES CHAT -->
+
+<section id="chatView">
+
+ <section id="messages" aria-live="polite"></section>
+
+ <div class="input-row">
+  <div class="input-wrap">
+   <textarea id="messageInput"
+    placeholder="Írd ide az üzeneted..."
+    rows="1"></textarea>
+  </div>
+
+  <button class="send-button" id="sendButton" type="button">
+   Küldés
+  </button>
+
+  <button class="mic-button" id="micButton"
+   type="button" aria-label="Beszédfelismerés indítása"
+   title="Beszédfelismerés indítása">🎙</button>
+ </div>
+
+</section>
 
 <div class="status" id="status" aria-live="polite">
-Angela készen áll a beszélgetésre.
+ Angela készen áll a beszélgetésre.
 </div>
 
-<div class="input-row">
-<div class="input-wrap">
-<textarea id="messageInput"
-placeholder="Írd ide az üzeneted..."
-rows="1"></textarea>
-</div>
-<button class="send-button" id="sendButton" type="button">
-Küldés
-</button>
-<button class="mic-button" id="micButton"
-type="button" aria-label="Beszédfelismerés indítása"
-title="Beszédfelismerés indítása">🎙</button>
-</div>
 </main>
 
 <script>
-/* ANGELA ALAPFUNKCIÓK */
+/* ALAPELEMEK */
 
 const messages=document.getElementById('messages');
 const messageInput=document.getElementById('messageInput');
 const sendButton=document.getElementById('sendButton');
 const micButton=document.getElementById('micButton');
+const orbMicButton=document.getElementById('orbMicButton');
 const statusElement=document.getElementById('status');
 const snowElement=document.getElementById('snow');
 const themeColor=document.getElementById('themeColor');
 
+const orbView=document.getElementById('orbView');
+const chatView=document.getElementById('chatView');
+const orbCaption=document.getElementById('orbCaption');
+const orbSubtitle=document.getElementById('orbSubtitle');
+
+const orbModeButton=document.getElementById('orbModeButton');
+const chatModeButton=document.getElementById('chatModeButton');
+
+let currentView='orb';
+
 function setStatus(text){
  statusElement.textContent=text;
 }
+
+function setOrbState(state,caption,subtitle){
+ orbView.dataset.state=state;
+
+ if(caption)orbCaption.textContent=caption;
+ if(subtitle)orbSubtitle.textContent=subtitle;
+}
+
+/* NÉZETVÁLTÁS */
+
+function showView(view){
+ currentView=view;
+
+ if(view==='orb'){
+  orbView.style.display='flex';
+  chatView.style.display='none';
+  orbModeButton.classList.add('active');
+  chatModeButton.classList.remove('active');
+ }else{
+  orbView.style.display='none';
+  chatView.style.display='flex';
+  orbModeButton.classList.remove('active');
+  chatModeButton.classList.add('active');
+ }
+}
+
+orbModeButton.addEventListener('click',()=>showView('orb'));
+chatModeButton.addEventListener('click',()=>showView('chat'));
+
+/* ÜZENETEK */
 
 function addMessage(text,type){
  const m=document.createElement('div');
@@ -228,13 +607,17 @@ function addMessage(text,type){
  messages.scrollTop=messages.scrollHeight;
 }
 
+/* MIKROFONGOMBOK */
+
 function setMicButton(active){
- micButton.classList.toggle('listening',active);
- micButton.textContent='🎙';
- micButton.title=active?
- 'Angela éppen hallgat':'Beszédfelismerés indítása';
- micButton.setAttribute('aria-label',active?
- 'Angela éppen hallgat':'Beszédfelismerés indítása');
+ [micButton,orbMicButton].forEach(button=>{
+  button.classList.toggle('listening',active);
+  button.textContent='🎙';
+  button.title=active?
+   'Angela éppen hallgat':'Beszédfelismerés indítása';
+  button.setAttribute('aria-label',active?
+   'Angela éppen hallgat':'Beszédfelismerés indítása');
+ });
 }
 
 /* MAGYAR HANGOS VÁLASZ */
@@ -243,6 +626,7 @@ let speechGeneration=0;
 
 function stopSpeaking(){
  speechGeneration++;
+
  if('speechSynthesis' in window){
   try{speechSynthesis.cancel()}catch(e){}
  }
@@ -263,32 +647,37 @@ function speak(text){
 
   const voices=speechSynthesis.getVoices();
   const hungarian=voices.find(v=>
-   v.lang && v.lang.toLowerCase().startsWith('hu')
+   v.lang&&v.lang.toLowerCase().startsWith('hu')
   );
 
   if(hungarian)utterance.voice=hungarian;
 
   setStatus('Angela éppen beszél...');
+  setOrbState('speaking','ANGELA BESZÉL','Kérlek, figyelj a válaszomra.');
 
   utterance.onend=()=>{
-   if(generation===speechGeneration && !currentSession){
+   if(generation===speechGeneration&&!currentSession){
     setStatus('Angela készen áll a beszélgetésre.');
+    setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
    }
   };
 
   utterance.onerror=()=>{
-   if(generation===speechGeneration && !currentSession){
+   if(generation===speechGeneration&&!currentSession){
     setStatus('Angela készen áll a beszélgetésre.');
+    setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
    }
   };
 
   speechSynthesis.speak(utterance);
+
  }catch(e){
   setStatus('Angela készen áll a beszélgetésre.');
+  setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
  }
 }
 
-/* HELYI VÁLASZOK */
+/* HELYI VÁLASZOK - A KORÁBBI RENDSZER MEGMARADT */
 
 function localReply(text){
  const l=text.toLowerCase();
@@ -322,9 +711,12 @@ function processMessage(text){
  if(!clean)return;
 
  addMessage(clean,'user');
+
  setStatus('A kérdés feldolgozása...');
+ setOrbState('thinking','ANGELA GONDOLKODIK','Feldolgozom a kérésedet...');
 
  const answer=localReply(clean);
+
  addMessage(answer,'angela');
  speak(answer);
 }
@@ -391,7 +783,7 @@ function resetSilence(s,delay=SILENCE_DELAY){
  },delay);
 }
 
-/* A BESZÉD BEFEJEZÉSE UTÁN LEÁLLÍTÁS */
+/* BESZÉD LEÁLLÍTÁSA */
 
 function stopListening(s){
  if(!s||s.finished||s.stopRequested)return;
@@ -404,6 +796,7 @@ function stopListening(s){
 
  setMicButton(false);
  setStatus('Angela befejezi a hallgatást...');
+ setOrbState('thinking','ANGELA GONDOLKODIK','Feldolgozom a hallottakat...');
 
  try{
   s.recognition.stop();
@@ -412,7 +805,7 @@ function stopListening(s){
  }
 }
 
-/* VÉGLEGESÍTÉS ÉS AUTOMATIKUS KÜLDÉS */
+/* VÉGLEGESÍTÉS */
 
 function finishListening(s){
  if(!s||s.finished)return;
@@ -427,17 +820,20 @@ function finishListening(s){
  setMicButton(false);
 
  const finalText=(
+  s.pendingSendText||
   s.finalTranscript.trim()||
   s.interimTranscript.trim()
  ).trim();
 
  if(s.cancelled){
   setStatus('Angela készen áll a beszélgetésre.');
+  setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
   return;
  }
 
  if(s.errorText){
   setStatus(s.errorText);
+  setOrbState('rest','ANGELA MALESTEIN',s.errorText);
   return;
  }
 
@@ -450,8 +846,10 @@ function finishListening(s){
  if(finalText){
   messageInput.value=finalText;
   setStatus('A szöveg elkészült.');
+  setOrbState('rest','ANGELA MALESTEIN','A felismert szöveg elkészült.');
  }else{
   setStatus('Nem sikerült felismerni a beszédet. Kérlek, próbáld újra!');
+  setOrbState('rest','ANGELA MALESTEIN','Nem sikerült felismerni a beszédet.');
  }
 }
 
@@ -465,7 +863,9 @@ function startListening(){
  }
 
  if(!SpeechRecognition){
-  setStatus('Ez a böngésző nem támogatja a webes beszédfelismerést. Használd a szöveges bevitelt.');
+  const warning='Ez a böngésző nem támogatja a webes beszédfelismerést. Használd a szöveges bevitelt.';
+  setStatus(warning);
+  setOrbState('rest','ANGELA MALESTEIN',warning);
   return;
  }
 
@@ -484,6 +884,7 @@ function startListening(){
   recognition,
   finalTranscript:'',
   interimTranscript:'',
+  pendingSendText:'',
   errorText:'',
   finished:false,
   started:false,
@@ -502,8 +903,6 @@ function startListening(){
  recognition.interimResults=true;
  recognition.maxAlternatives=1;
 
- /* A FELISMERÉS ELINDULT */
-
  recognition.onstart=()=>{
   if(s.finished||currentSession!==s){
    try{recognition.abort()}catch(e){}
@@ -515,6 +914,7 @@ function startListening(){
 
   setMicButton(true);
   setStatus('Angela figyel. Mondd el a kérésed...');
+  setOrbState('listening','ANGELA FIGYEL','Hallgatlak...');
 
   resetSilence(s,START_WAIT_LIMIT);
 
@@ -526,26 +926,20 @@ function startListening(){
   },MAX_LISTENING_TIME);
  };
 
- /* BESZÉD KEZDETE */
-
  recognition.onspeechstart=()=>{
   if(s.finished||s.stopRequested)return;
 
   setStatus('Angela figyel. Hallgatlak...');
+  setOrbState('listening','ANGELA FIGYEL','Hallgatlak...');
   resetSilence(s);
  };
-
- /* BESZÉD VÉGE */
 
  recognition.onspeechend=()=>{
   if(s.finished||s.stopRequested)return;
 
   setStatus('Angela befejezi a hallgatást...');
-
   resetSilence(s,SILENCE_DELAY);
  };
-
- /* FELISMERT SZÖVEG */
 
  recognition.onresult=(event)=>{
   if(s.finished||currentSession!==s)return;
@@ -573,14 +967,13 @@ function startListening(){
   if(preview){
    messageInput.value=preview;
    setStatus('Felismerés: '+preview);
+   setOrbState('listening','ANGELA FIGYEL',preview);
   }
 
   if(!s.stopRequested){
    resetSilence(s,SILENCE_DELAY);
   }
  };
-
- /* HIBA */
 
  recognition.onerror=(event)=>{
   if(s.finished)return;
@@ -606,24 +999,20 @@ function startListening(){
   if(!s.stopRequested){
    s.stopRequested=true;
    clearAllTimers(s);
-
    try{recognition.abort()}catch(e){}
   }
 
   setMicButton(false);
  };
 
- /* BÖNGÉSZŐ LEZÁRTA A FELISMERÉST */
-
  recognition.onend=()=>{
   finishListening(s);
  };
 
- /* INDÍTÁS */
-
  try{
   setMicButton(true);
   setStatus('Angela elindítja a mikrofont...');
+  setOrbState('listening','ANGELA FIGYEL','Elindítom a mikrofont...');
 
   s.startTimer=setTimeout(()=>{
    if(!s.started&&!s.finished&&currentSession===s){
@@ -641,15 +1030,18 @@ function startListening(){
  }
 }
 
-/* MIKROFON GOMB */
+/* MIKROFON GOMBOK */
 
-micButton.addEventListener('click',()=>{
+function microphoneAction(){
  if(currentSession){
   stopListening(currentSession);
  }else{
   startListening();
  }
-});
+}
+
+micButton.addEventListener('click',microphoneAction);
+orbMicButton.addEventListener('click',microphoneAction);
 
 /* OLDAL ELHAGYÁSAKOR MIKROFON LEZÁRÁSA */
 
@@ -700,7 +1092,7 @@ function updateSeason(){
  const d=n.getDate();
 
  const christmas=
-  (m===10&&d>=30)||(m===11&&d<=30);
+  (m===10&&d>=29)||(m===11&&d<=30);
 
  if(christmas&&lastSeason!=='christmas'){
   document.body.classList.add('christmas');
@@ -722,14 +1114,20 @@ setInterval(updateSeason,60000);
 
 if('speechSynthesis'in window){
  speechSynthesis.getVoices();
+
  speechSynthesis.onvoiceschanged=()=>{
   speechSynthesis.getVoices();
  };
 }
 
+/* INDULÁSI ÁLLAPOT */
+
 setMicButton(false);
 setStatus('Angela készen áll a beszélgetésre.');
+setOrbState('rest','ANGELA MALESTEIN','Készen állok a beszélgetésre.');
+showView('orb');
 
 </script>
 </body>
 </html>
+
