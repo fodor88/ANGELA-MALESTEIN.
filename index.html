@@ -16,9 +16,17 @@
  --normal-bg:#282622;
  --normal-accent:#00A99D;
  --normal-panel:rgba(40,38,34,.96);
+
+ /* NORMÁL GÖMBSZÍNEK */
  --orb-one:#00A99D;
  --orb-two:#42E8D0;
  --orb-three:#315C78;
+ --orb-dark:#123d4c;
+ --orb-glow-one:rgba(0,169,157,.22);
+ --orb-glow-two:rgba(49,92,120,.08);
+ --orb-shadow-one:rgba(0,169,157,.35);
+ --orb-shadow-two:rgba(0,169,157,.24);
+
  --text:#f2f5f4;
 }
 
@@ -38,11 +46,21 @@ body{
  position:relative;
 }
 
+/* KARÁCSONYI TÉMA */
+
 body.christmas{
  background:#102b20;
  --orb-one:#D6AD55;
  --orb-two:#F5DDA0;
  --orb-three:#168653;
+ --orb-dark:#123c2a;
+
+ --orb-glow-one:rgba(214,173,85,.28);
+ --orb-glow-two:rgba(22,134,83,.16);
+
+ --orb-shadow-one:rgba(214,173,85,.42);
+ --orb-shadow-two:rgba(22,134,83,.34);
+
  --normal-accent:#b28a37;
 }
 
@@ -167,8 +185,8 @@ body.christmas .header-text h1{color:#f5dfaa}
  inset:5%;
  border-radius:50%;
  background:radial-gradient(circle,
- rgba(0,169,157,.22),
- rgba(49,92,120,.08) 55%,
+ var(--orb-glow-one),
+ var(--orb-glow-two) 55%,
  transparent 72%);
  filter:blur(15px);
  animation:glowPulse 5s ease-in-out infinite;
@@ -179,30 +197,35 @@ body.christmas .header-text h1{color:#f5dfaa}
  height:76%;
  position:relative;
  border-radius:50%;
+
  background:
  radial-gradient(circle at 30% 23%,
  rgba(255,255,255,.95),transparent 13%),
+
+ /* Finom pirosas ünnepi fény */
+ radial-gradient(circle at 76% 34%,
+ rgba(170,55,50,.22),transparent 28%),
+
  radial-gradient(circle at 36% 30%,
  var(--orb-two),transparent 38%),
+
  radial-gradient(circle at 65% 70%,
  var(--orb-three),transparent 60%),
+
  radial-gradient(circle at 48% 48%,
- var(--orb-one),#123d4c 95%);
+ var(--orb-one),var(--orb-dark) 95%);
+
  box-shadow:
- 0 0 25px rgba(0,169,157,.35),
- 0 0 65px rgba(0,169,157,.24),
+ 0 0 25px var(--orb-shadow-one),
+ 0 0 65px var(--orb-shadow-two),
  inset -15px -18px 35px rgba(0,0,0,.4),
  inset 10px 10px 25px rgba(255,255,255,.22);
- animation:orbRest 5s ease-in-out infinite;
- transition:filter .4s,box-shadow .4s;
-}
 
-body.christmas .orb{
- box-shadow:
- 0 0 28px rgba(214,173,85,.35),
- 0 0 70px rgba(22,134,83,.3),
- inset -15px -18px 35px rgba(0,0,0,.4),
- inset 10px 10px 25px rgba(255,255,255,.25);
+ animation:orbRest 5s ease-in-out infinite;
+ transition:
+ filter .4s,
+ box-shadow .4s,
+ background .5s;
 }
 
 .orb:before{
@@ -227,22 +250,30 @@ body.christmas .orb{
  filter:blur(13px);
 }
 
+/* GÖMB ÁLLAPOTANIMÁCIÓK */
+
 #orbView[data-state="listening"] .orb{
  animation:orbListening 1.15s ease-in-out infinite;
  filter:brightness(1.2);
- box-shadow:0 0 45px var(--orb-two),0 0 100px var(--orb-one);
+ box-shadow:
+ 0 0 45px var(--orb-two),
+ 0 0 100px var(--orb-one);
 }
 
 #orbView[data-state="thinking"] .orb{
  animation:orbThinking 2s linear infinite;
  filter:brightness(1.15);
- box-shadow:0 0 40px var(--orb-two),0 0 90px var(--orb-three);
+ box-shadow:
+ 0 0 40px var(--orb-two),
+ 0 0 90px var(--orb-three);
 }
 
 #orbView[data-state="speaking"] .orb{
  animation:orbSpeaking .65s ease-in-out infinite alternate;
  filter:brightness(1.25);
- box-shadow:0 0 50px var(--orb-two),0 0 110px var(--orb-one);
+ box-shadow:
+ 0 0 50px var(--orb-two),
+ 0 0 110px var(--orb-one);
 }
 
 .orb-caption{
@@ -411,6 +442,7 @@ button:disabled{
 /* HANGHULLÁM A MIKROFON GOMBON */
 
 .mic-icon{display:inline-block}
+
 .wave-icon{
  display:none;
  align-items:center;
@@ -874,7 +906,6 @@ function processMessage(text){
 function sendMessage(){
  const text=messageInput.value.trim();
 
- /* Ha van szöveg, küldés */
  if(text){
   if(currentSession){
    setStatus('Először állítsd le a mikrofont.');
@@ -892,7 +923,6 @@ function sendMessage(){
   return;
  }
 
- /* Üres mezőnél a gomb a gömböt vezérli */
  toggleView();
 }
 
