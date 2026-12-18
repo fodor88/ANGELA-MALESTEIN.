@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#062f32">
+<title>ANGELA MALESTEIN</title>
+<style>
+:root{
+  color-scheme:dark;
+  --page:#031f23; --panel:rgba(3,27,31,.78); --text:#fff;
+  --muted:#d9eeeb; --accent:#00cfc5; --accent-glow:#70fff2;
+  --orb-a:#00e8df; --orb-b:#006c78; --orb-c:#061e2a;
+  --bubble:rgba(8,38,42,.86); --user:linear-gradient(120deg,#087d80,#00b9b1);
+  --send:linear-gradient(135deg,#d9b24e,#76500d);
+  --border:rgba(126,255,247,.72); --title:#fff3ce;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{
+  min-height:100vh;min-height:100dvh;color:var(--text);overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 50% 75%,rgba(0,231,220,.25),transparent 43%),
+    radial-gradient(ellipse at 12% 12%,rgba(45,244,232,.2),transparent 34%),
+    linear-gradient(145deg,#02191e,#07545a 58%,#02171d);
+  background-attachment:fixed;transition:background .5s,color .3s;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(#d5fffa 1px,transparent 1.8px);
+  background-size:87px 91px;
+}
+.app{
+  position:relative;z-index:1;width:min(100%,760px);min-height:100vh;min-height:100dvh;
+  margin:auto;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;
+}
+.topbar{display:flex;align-items:center;gap:13px;padding:8px 2px 14px}
+.avatar{
+  flex:0 0 62px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;
+  font:48px Georgia,serif;color:#ffe9a6;
+  background:radial-gradient(circle at 32% 24%,#fff 0 2%,var(--orb-a) 14%,var(--orb-b) 58%,#061b27 82%);
+  border:2px solid rgba(255,255,255,.86);box-shadow:0 0 13px var(--accent),inset 0 0 12px #ffffff66;
+}
+.brand{font-size:clamp(17px,4vw,23px);font-weight:780;letter-spacing:.025em;color:var(--title)}
+.status{font-size:14px;color:var(--muted);margin-top:3px}
+.status:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#20e66b;margin-right:7px;box-shadow:0 0 8px #20e66b}
+.gear{
+  margin-left:auto;width:43px;height:43px;border-radius:50%;border:1px solid var(--border);
+  background:var(--panel);color:var(--text);font-size:21px;cursor:pointer;
+}
+.chat{flex:1;min-height:170px;display:flex;flex-direction:column;gap:11px;padding:8px 0}
+.message{max-width:84%;padding:11px 14px;border:1px solid #ffffff30;border-radius:18px;background:var(--bubble);color:var(--text);overflow-wrap:anywhere}
+.message.user{align-self:flex-end;background:var(--user);border-bottom-right-radius:5px}
+.message.assistant{align-self:flex-start;border-bottom-left-radius:5px}
+.orb-wrap{display:grid;place-items:center;min-height:205px;padding:10px 0 20px}
+.orb{
+  width:clamp(145px,40vw,195px);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;
+  color:#ffe8a3;font:clamp(76px,19vw,108px) Georgia,serif;
+  background:
+    radial-gradient(circle at 32% 22%,#ffffffeb 0 2%,#ffffff45 5%,transparent 14%),
+    radial-gradient(circle at 38% 30%,var(--orb-a),var(--orb-b) 49%,var(--orb-c) 78%,#020b15);
+  border:2px solid #ffffffa8;
+  box-shadow:0 0 18px var(--accent),0 0 42px var(--accent),inset -12px -18px 30px #0008,inset 8px 8px 18px #ffffff4d;
+}
+.orb:before{content:"";position:absolute;inset:-12px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent-glow);border-bottom-color:var(--accent);transform:rotate(-25deg);filter:drop-shadow(0 0 7px var(--accent))}
+.orb:after{content:"";position:absolute;width:135%;height:34%;border:3px solid #f6d46e;border-left-color:transparent;border-right-color:transparent;border-radius:50%;transform:rotate(-22deg);filter:drop-shadow(0 0 6px #f6d46e)}
+.composer{margin-top:auto}
+.input{
+  width:100%;min-height:56px;max-height:140px;resize:vertical;padding:15px 18px;
+  color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:30px;
+  outline:none;font:inherit;box-shadow:0 5px 20px #0003;
+}
+.input::placeholder{color:var(--muted);opacity:1}
+.controls{display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;gap:10px;padding:12px 4px 0}
+.mic{
+  grid-column:2;width:68px;height:68px;border-radius:50%;border:2px solid #ffffffc9;
+  background:radial-gradient(circle at 35% 25%,var(--accent-glow),var(--accent) 48%,var(--orb-b));
+  color:#fff;font-size:28px;box-shadow:0 0 17px var(--accent),0 0 30px color-mix(in srgb,var(--accent) 45%,transparent);cursor:pointer
+}
+.send{
+  grid-column:3;justify-self:end;padding:10px 14px;border-radius:22px;border:1px solid #f3d37b;
+  background:var(--send);color:#fff;font-size:14px;font-weight:760;white-space:nowrap;cursor:pointer;text-shadow:0 1px 2px #332300
+}
+.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:8px}
+dialog{
+  width:min(340px,calc(100% - 34px));border:1px solid var(--border);border-radius:20px;
+  padding:20px;background:var(--panel);color:var(--text);box-shadow:0 18px 60px #0009;
+}
+dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
+.dialog-title{font-size:18px;font-weight:750;color:var(--title);margin:0 0 14px}
+.setting-choice{width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid var(--border);background:#ffffff12;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.setting-choice[aria-pressed="true"]{outline:2px solid var(--accent);background:#ffffff20}
+.close-row{text-align:right;margin-top:12px}
+.close-btn{padding:9px 16px;border:0;border-radius:12px;background:var(--accent);color:#071b1c;font-weight:700}
+body.blue{
+  --page:#020e21;--accent:#168cff;--accent-glow:#9bd8ff;--orb-a:#36baff;--orb-b:#0755a6;--orb-c:#03152d;
+  --border:#73beffc0;--panel:rgba(3,12,29,.8);--bubble:rgba(9,24,44,.86);
+  background:radial-gradient(ellipse at 50% 75%,#0078ff40,transparent 43%),linear-gradient(145deg,#020817,#061c3c 58%,#010916);
+}
+body.christmas{
+  --page:#07180e;--accent:#e5b84f;--accent-glow:#fff0a8;--orb-a:#ffdf75;--orb-b:#b71920;--orb-c:#30070d;
+  --title:#ffe7a0;--muted:#f5e8d2;--border:#ffdc82c7;--panel:rgba(10,25,13,.82);--bubble:rgba(26,35,18,.88);
+  --user:linear-gradient(120deg,#12632d,#208b3c);--send:linear-gradient(135deg,#f3d36b,#94620d);
+  background:
+    radial-gradient(ellipse at 50% 75%,#ffb73138,transparent 42%),
+    radial-gradient(ellipse at 12% 12%,#ffd25a30,transparent 35%),
+    linear-gradient(145deg,#07180e,#17391c 58%,#06140c);
+}
+body.christmas .orb{
+  background:radial-gradient(circle at 32% 22%,#ffffffeb 0 2%,transparent 13%),radial-gradient(circle at 38% 30%,#ffdf75,#c51c25 48%,#650c16 76%,#16060a);
+  box-shadow:0 0 20px #ffd76b,0 0 48px #d89c25,inset -12px -18px 30px #0008,inset 8px 8px 18px #ffffff4d;
+}
+body.dark{
+  --page:#080d10;--panel:rgba(0,0,0,.82);--bubble:rgba(0,0,0,.8);
+  background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 45%),linear-gradient(145deg,#05090c,#111b20 60%,#030607);
+}
+body.dark.christmas{--panel:rgba(0,0,0,.84);--bubble:rgba(0,0,0,.82)}
+@media(min-width:900px){.app{width:min(100%,1100px);padding-left:34px;padding-right:34px}.chat{min-height:220px}}
+@media(prefers-reduced-motion:no-preference){.orb{animation:glow 4s ease-in-out infinite alternate}@keyframes glow{to{transform:scale(1.015)}}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="avatar" aria-hidden="true">A</div>
+    <div><div class="brand">ANGELA MALESTEIN</div><div class="status">Elérhető</div></div>
+    <button class="gear" id="openSettings" type="button" aria-label="Beállítások" title="Beállítások">⚙</button>
+  </header>
+
+  <section class="chat" id="messages" aria-live="polite"></section>
+
+  <div class="orb-wrap" aria-hidden="true"><div class="orb">A</div></div>
+
+  <form class="composer" id="composer">
+    <textarea class="input" id="messageInput" rows="1" placeholder="Írd ide az üzeneted..." aria-label="Üzenet"></textarea>
+    <div class="controls">
+      <button class="mic" type="button" id="micButton" aria-label="Mikrofon">🎙</button>
+      <button class="send" type="submit">➤ Küldés</button>
+    </div>
+  </form>
+</main>
+
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <h2 class="dialog-title" id="settingsTitle">Megjelenés beállítása</h2>
+  <button class="setting-choice" type="button" id="systemMode" aria-pressed="true">⚙ A készülék beállításának követése</button>
+  <button class="setting-choice" type="button" id="lightMode" aria-pressed="false">☀ Világos megjelenés</button>
+  <button class="setting-choice" type="button" id="darkMode" aria-pressed="false">☾ Sötét megjelenés</button>
+  <div class="close-row"><button class="close-btn" type="button" id="closeSettings">Bezárás</button></div>
+</dialog>
+
+<script>
+(() => {
+  const body=document.body;
+  const dialog=document.getElementById('settingsDialog');
+  const appearanceKey='angela-appearance';
+  const themeKey='angela-theme-preference';
+  let appearance=localStorage.getItem(appearanceKey)||'system';
+  let theme=localStorage.getItem(themeKey)||'auto';
+
+  function seasonalTheme(){
+    const d=new Date(),m=d.getMonth(),day=d.getDate();
+    return (m===11&&day>=1)||(m===0&&day<=6)?'christmas':'teal';
+  }
+  function systemDark(){return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches}
+  function apply(){
+    body.classList.remove('christmas','blue','dark');
+    const activeTheme=theme==='auto'?seasonalTheme():theme;
+    if(activeTheme==='christmas')body.classList.add('christmas');
+    if(activeTheme==='blue')body.classList.add('blue');
+    const dark=appearance==='dark'||(appearance==='system'&&systemDark());
+    if(dark)body.classList.add('dark');
+    document.getElementById('systemMode').setAttribute('aria-pressed',String(appearance==='system'));
+    document.getElementById('lightMode').setAttribute('aria-pressed',String(appearance==='light'));
+    document.getElementById('darkMode').setAttribute('aria-pressed',String(appearance==='dark'));
+  }
+  function setAppearance(value){appearance=value;localStorage.setItem(appearanceKey,value);apply()}
+  document.getElementById('openSettings').addEventListener('click',()=>dialog.showModal());
+  document.getElementById('closeSettings').addEventListener('click',()=>dialog.close());
+  document.getElementById('systemMode').addEventListener('click',()=>setAppearance('system'));
+  document.getElementById('lightMode').addEventListener('click',()=>setAppearance('light'));
+  document.getElementById('darkMode').addEventListener('click',()=>setAppearance('dark'));
+  if(window.matchMedia){
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(appearance==='system')apply()});
+  }
+  apply();
+
+  // A felület megjeleníti a beírt üzenetet. Valódi AI-válaszhoz és mikrofonhoz
+  // a korábbi Angela háttérszolgáltatás/beszédfelismerő kódját kell visszakötni.
+  document.getElementById('composer').addEventListener('submit',e=>{
+    e.preventDefault();
+    const input=document.getElementById('messageInput'),value=input.value.trim();
+    if(!value)return;
+    const bubble=document.createElement('div');
+    bubble.className='message user';bubble.textContent=value;
+    document.getElementById('messages').appendChild(bubble);input.value='';
+  });
+})();
+</script>
+</body>
+</html>
